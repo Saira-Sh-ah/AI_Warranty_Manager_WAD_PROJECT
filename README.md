@@ -8,39 +8,38 @@ In Assignment 3, we continued working on the project by implementing JavaScript 
 
 ## Folder Structure
 
-```text
-AI_Warranty_Manager/
+AI_Warrenty_Manager_WAD_Project/
 │
-├── models/                    
+├── models/
 │   ├── Product.js
 │   ├── Document.js
 │   └── User.js
 │
-├── routes/                   
-│   └── dashboardRoutes.js
+├── routes/
+│   ├── authRoutes.js
+│   ├── uploadRoutes.js
+│   ├── dashboardRoutes.js
+│   └── chatRoutes.js
 │
-├── views/                   
-│   ├── partials/
-│   │   ├── header.ejs
-│   │   ├── sidebar.ejs
-│   │   └── footer.ejs
-│   │
-│   └── dashboard.ejs
-│
-├── Assignment3/              
+├── Public/
 │   ├── assets/
+│   │   └── images/
+│   │
+│   ├── shared/
+│   │   ├── index.js
+│   │   ├── index.css
+│   │   └── markdown.css
+│   │
 │   └── pages/
 │       ├── css/
 │       ├── html/
 │       └── js/
 │
-├── index.css
-├── index.js
-├── index.html
 ├── package.json
 ├── package-lock.json
+├── server.js
+├── README.md
 └── .env
-```
 
 ## Demo URLs
 

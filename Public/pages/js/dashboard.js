@@ -1,91 +1,121 @@
 
 //=============================================================
-//========================= SUMMARY CARDS ====================
+//                  DASHBOARD - DATABASE CONNECTION
 //=============================================================
 
 document.addEventListener("DOMContentLoaded", function () {
 
-    let summaryCards = [
-        {
-            title: "Total Products",
-            value: 24
-        },
-        {
-            title: "Active Warranties",
-            value: 13
-        },
-        {
-            title: "Expiring Soon",
-            value: 2
-        },
-        {
-            title: "Expired Warranties",
-            value: 4
-        }
-            ];
+    // Store database records received from the server.
+    let summaryData = {};
+    let recentDocuments = [];
+    let upcomingWarranties = [];
 
+    // Get dashboard HTML elements.
     let summaryContainer = document.getElementById("summary-card");
 
-    if (summaryContainer) {
+    let documentSearch = document.getElementById("documentSearch");
+    let documentType = document.getElementById("documentType");
+    let documentSort = document.getElementById("documentSort");
+    let documentContainer = document.getElementById("recent-documents");
+    let selectedSummary = document.getElementById("selected-summary");
 
-        // Remove previously generated cards manually
-        while (summaryContainer.firstChild) {
-            summaryContainer.removeChild(summaryContainer.firstChild);
-        }
+    let warrantySearch = document.getElementById("warrantySearch");
+    let warrantyStatus = document.getElementById("warrantyStatus");
+    let warrantySort = document.getElementById("warrantySort");
+    let warrantyContainer = document.getElementById("upcoming-warranties");
 
-            summaryCards.forEach(function (card) {
 
-            // Create article
+    //=========================================================
+    //                  SUMMARY CARDS
+    //=========================================================
+
+    function updateSummaryCards() {
+
+        if (!summaryContainer) return;
+
+        // Clear previously displayed cards.
+        summaryContainer.innerHTML = "";
+
+        // Values come from the MongoDB database through the API.
+        let summaryCards = [
+            {
+                title: "Total Products",
+                value: summaryData.totalProducts || 0
+            },
+            {
+                title: "Active Warranties",
+                value: summaryData.activeWarranties || 0
+            },
+            {
+                title: "Expiring Soon",
+                value: summaryData.expiringSoon || 0
+            },
+            {
+                title: "Expired Warranties",
+                value: summaryData.expiredWarranties || 0
+            }
+        ];
+
+        summaryCards.forEach(function (card) {
+
             let article = document.createElement("article");
             article.className = "summary-card";
 
-            // Create heading
             let heading = document.createElement("h3");
             heading.textContent = card.title;
 
-            // Create paragraph
             let paragraph = document.createElement("p");
             paragraph.textContent = card.value;
 
-            // Add heading and paragraph to article
             article.appendChild(heading);
             article.appendChild(paragraph);
 
-            // Add article to main container
             summaryContainer.appendChild(article);
 
         });
 
     }
 
-});
+
+    //=========================================================
+    //             RECENTLY UPLOADED DOCUMENTS
+    //=========================================================
+
+    // Convert the stored file type into a readable category.
+    function getDocumentType(fileType) {
+
+        let type = String(fileType || "").toLowerCase();
+
+        if (type.includes("pdf")) {
+            return "PDF";
+        }
+
+        if (
+            type.includes("word") ||
+            type.includes("document") ||
+            type.includes("msword") ||
+            type.includes("officedocument")
+        ) {
+            return "Word";
+        }
+
+        if (
+            type.includes("image") ||
+            type.includes("png") ||
+            type.includes("jpeg") ||
+            type.includes("jpg")
+        ) {
+            return "Image";
+        }
+
+        return fileType || "Other";
+    }
 
 
-//=============================================================
-//=================== RECENTLY UPLOADED DOCUMENTS =============
-//=============================================================
+    // Count the selected documents.
+    function updateSelectedSummary() {
 
-document.addEventListener("DOMContentLoaded", function () {
-
-    // Document search and filter elements
-    let documentSearch = document.getElementById("documentSearch");
-    let documentType = document.getElementById("documentType");
-    let documentSort = document.getElementById("documentSort");
-
-    let documentContainer = document.getElementById("recent-documents");
-    let selectedSummary = document.getElementById("selected-summary");
-
-
-    // Sample documents
-    let recentDocuments = [
-        { name: "Laptop", type: "Receipt", selected: false },
-        { name: "Headphones", type: "Invoice", selected: false },
-        { name: "Smart Watch", type: "Warranty Card", selected: false }
-    ];
-
-
-    // Count selected documents
-    function updateSummary() {
+        if (!selectedSummary) return;
 
         let selectedCount = recentDocuments.reduce(function (count, doc) {
 
@@ -97,28 +127,24 @@ document.addEventListener("DOMContentLoaded", function () {
 
         }, 0);
 
-        if (selectedSummary) {
-            selectedSummary.textContent =
-                selectedCount + " documents selected";
-        }
+        selectedSummary.textContent =
+            "Selected Documents: " + selectedCount;
 
     }
 
 
-    // Display documents in table
+    // Display documents in the table.
     function displayDocuments(documentsList) {
 
-        // Remove old table rows manually
-        while (documentContainer.firstChild) {
-            documentContainer.removeChild(documentContainer.firstChild);
-        }
+        if (!documentContainer) return;
 
-        // Check if no documents are available
+        documentContainer.innerHTML = "";
+
         if (documentsList.length === 0) {
 
             let row = document.createElement("tr");
-
             let cell = document.createElement("td");
+
             cell.textContent = "No documents found!";
             cell.colSpan = 3;
 
@@ -128,58 +154,41 @@ document.addEventListener("DOMContentLoaded", function () {
             return;
         }
 
-
-        // Display each document
         documentsList.forEach(function (doc) {
 
-            // Create table row
             let row = document.createElement("tr");
 
-            // Create document name cell
+            // Document name.
             let nameCell = document.createElement("td");
-            nameCell.textContent = doc.name;
+            nameCell.textContent = doc.originalName || "Unnamed Document";
 
-            // Create document type cell
+            // Document type.
             let typeCell = document.createElement("td");
-            typeCell.textContent = doc.type;
+            typeCell.textContent = getDocumentType(doc.fileType);
 
-            // Create action cell
+            // Action buttons.
             let actionCell = document.createElement("td");
 
-
-            // Create View link
             let viewLink = document.createElement("a");
-
             viewLink.textContent = "View";
+
+            // Open the products page to view the related document.
             viewLink.href = "My products.html";
 
-
-            // Create Select/Deselect button
             let selectButton = document.createElement("button");
-
             selectButton.className = "select-document";
-            selectButton.dataset.name = doc.name;
+            selectButton.dataset.id = doc._id;
 
-            if (doc.selected === true) {
-                selectButton.textContent = "Deselect";
-            }
-            else {
-                selectButton.textContent = "Select";
-            }
+            selectButton.textContent =
+                doc.selected ? "Deselect" : "Select";
 
-
-            // Add View link and button to action cell
             actionCell.appendChild(viewLink);
             actionCell.appendChild(selectButton);
 
-
-            // Add all cells to table row
             row.appendChild(nameCell);
             row.appendChild(typeCell);
             row.appendChild(actionCell);
 
-
-            // Add row to table
             documentContainer.appendChild(row);
 
         });
@@ -187,38 +196,49 @@ document.addEventListener("DOMContentLoaded", function () {
     }
 
 
-    // Search, filter, sort and display documents
+    // Search, filter and sort documents.
     function updateDocuments() {
+
+        if (!documentSearch || !documentType || !documentSort) return;
 
         let searchValue = documentSearch.value.toLowerCase();
         let selectedType = documentType.value;
 
-
-        // FILTERING: Search by document name or type
+        // Search document names.
         let filteredDocuments = recentDocuments.filter(function (doc) {
 
-            return doc.name.toLowerCase().includes(searchValue) ||
-                doc.type.toLowerCase().includes(searchValue);
+            let documentName =
+                (doc.originalName || "").toLowerCase();
+
+            let productName =
+                doc.product && doc.product.productName
+                    ? doc.product.productName.toLowerCase()
+                    : "";
+
+            return documentName.includes(searchValue) ||
+                productName.includes(searchValue);
 
         });
 
-
-        // FILTERING: Filter by selected document type
+        // Filter by document type.
         filteredDocuments = filteredDocuments.filter(function (doc) {
 
-            return selectedType === "All" || doc.type === selectedType;
+            let type = getDocumentType(doc.fileType);
+
+            return selectedType === "All" ||
+                type === selectedType;
 
         });
 
-
-        // SORTING: Make a copy before sorting
+        // Make a copy before sorting.
         let sortedDocuments = [...filteredDocuments];
-
 
         if (documentSort.value === "name-asc") {
 
             sortedDocuments.sort(function (a, b) {
-                return a.name.localeCompare(b.name);
+                return (a.originalName || "").localeCompare(
+                    b.originalName || ""
+                );
             });
 
         }
@@ -226,7 +246,9 @@ document.addEventListener("DOMContentLoaded", function () {
         else if (documentSort.value === "name-desc") {
 
             sortedDocuments.sort(function (a, b) {
-                return b.name.localeCompare(a.name);
+                return (b.originalName || "").localeCompare(
+                    a.originalName || ""
+                );
             });
 
         }
@@ -234,40 +256,29 @@ document.addEventListener("DOMContentLoaded", function () {
         else if (documentSort.value === "type-asc") {
 
             sortedDocuments.sort(function (a, b) {
-                return a.type.localeCompare(b.type);
+                return getDocumentType(a.fileType).localeCompare(
+                    getDocumentType(b.fileType)
+                );
             });
 
         }
 
-
-        // DISPLAY: Show final documents
         displayDocuments(sortedDocuments);
 
     }
 
 
-    // Initial display
-    if (documentContainer && documentSearch && documentType && documentSort) {
+    // Select and deselect documents.
+    if (documentContainer) {
 
-        updateDocuments();
-        updateSummary();
-
-
-        // Event listeners
-        documentSearch.addEventListener("input", updateDocuments);
-        documentType.addEventListener("change", updateDocuments);
-        documentSort.addEventListener("change", updateDocuments);
-
-
-        // Select and deselect documents
         documentContainer.addEventListener("click", function (event) {
 
             if (event.target.classList.contains("select-document")) {
 
-                let documentName = event.target.dataset.name;
+                let documentId = event.target.dataset.id;
 
                 let clickedDocument = recentDocuments.find(function (doc) {
-                    return doc.name === documentName;
+                    return doc._id === documentId;
                 });
 
                 if (clickedDocument) {
@@ -275,7 +286,7 @@ document.addEventListener("DOMContentLoaded", function () {
                     clickedDocument.selected = !clickedDocument.selected;
 
                     updateDocuments();
-                    updateSummary();
+                    updateSelectedSummary();
 
                 }
 
@@ -285,94 +296,70 @@ document.addEventListener("DOMContentLoaded", function () {
 
     }
 
-});
+
+    // Document search and filter events.
+    if (documentSearch) {
+        documentSearch.addEventListener("input", updateDocuments);
+    }
+
+    if (documentType) {
+        documentType.addEventListener("change", updateDocuments);
+    }
+
+    if (documentSort) {
+        documentSort.addEventListener("change", updateDocuments);
+    }
 
 
-//=============================================================
-//====================== UPCOMING WARRANTIES =================
-//=============================================================
+    //=========================================================
+    //                  UPCOMING WARRANTIES
+    //=========================================================
 
-document.addEventListener("DOMContentLoaded", function () {
+    // Format database dates for display.
+    function formatDate(date) {
 
-    // Warranty search and filter elements
-    let warrantySearch = document.getElementById("warrantySearch");
-    let warrantyStatus = document.getElementById("warrantyStatus");
-    let warrantySort = document.getElementById("warrantySort");
+        if (!date) return "Not Available";
 
-    let warrantyContainer = document.getElementById("upcoming-warranties");
+        let parsedDate = new Date(date);
 
-
-    // Sample warranty records
-    let upcomingWarranties = [
-
-        {
-            product: "Laptop",
-            purchaseDate: "15-Oct 2025",
-            expiryDate: "13-Sep 2026",
-            status: "Expiring Soon"
-        },
-
-        {
-            product: "Headphones",
-            purchaseDate: "15-Oct 2025",
-            expiryDate: "13-Sep 2026",
-            status: "Active"
-        },
-
-        {
-            product: "Smart Watch",
-            purchaseDate: "18-Oct 2025",
-            expiryDate: "14-Sep 2026",
-            status: "Expired"
+        if (Number.isNaN(parsedDate.getTime())) {
+            return "Not Available";
         }
 
-    ];
-
-
-    // Convert date into timestamp for sorting
-    function convertDate(date) {
-
-        let parts = date.split(/[- ]/);
-
-        let day = parseInt(parts[0]);
-        let monthName = parts[1];
-        let year = parseInt(parts[2]);
-
-        let months = {
-            Jan: 0,
-            Feb: 1,
-            Mar: 2,
-            Apr: 3,
-            May: 4,
-            Jun: 5,
-            Jul: 6,
-            Aug: 7,
-            Sep: 8,
-            Oct: 9,
-            Nov: 10,
-            Dec: 11
-        };
-
-        return new Date(year, months[monthName], day).getTime();
+        return parsedDate.toLocaleDateString("en-GB", {
+            day: "2-digit",
+            month: "short",
+            year: "numeric",
+            timeZone: "Asia/Karachi"
+        });
 
     }
 
 
-    // Display warranties in table
+    // Convert date into timestamp for sorting.
+    function convertDate(date) {
+
+        if (!date) return 0;
+
+        let timestamp = new Date(date).getTime();
+
+        return Number.isNaN(timestamp) ? 0 : timestamp;
+
+    }
+
+
+    // Display warranty records.
     function displayWarranties(warrantyList) {
 
-        // Remove old rows manually
-        while (warrantyContainer.firstChild) {
-            warrantyContainer.removeChild(warrantyContainer.firstChild);
-        }
+        if (!warrantyContainer) return;
 
+        warrantyContainer.innerHTML = "";
 
-        // Check if no warranties are available
         if (warrantyList.length === 0) {
 
             let row = document.createElement("tr");
-
             let cell = document.createElement("td");
+
             cell.textContent = "No warranties found!";
             cell.colSpan = 4;
 
@@ -382,38 +369,31 @@ document.addEventListener("DOMContentLoaded", function () {
             return;
         }
 
-
-        // Display each warranty
         warrantyList.forEach(function (warranty) {
 
-            // Create table row
             let row = document.createElement("tr");
 
-            // Create product cell
+            // Product name.
             let productCell = document.createElement("td");
-            productCell.textContent = warranty.product;
+            productCell.textContent = warranty.product || "Unknown Product";
 
-            // Create purchase date cell
+            // Purchase date.
             let purchaseCell = document.createElement("td");
-            purchaseCell.textContent = warranty.purchaseDate;
+            purchaseCell.textContent = formatDate(warranty.purchaseDate);
 
-            // Create expiry date cell
+            // Expiration date.
             let expiryCell = document.createElement("td");
-            expiryCell.textContent = warranty.expiryDate;
+            expiryCell.textContent = formatDate(warranty.expiryDate);
 
-            // Create status cell
+            // Warranty status.
             let statusCell = document.createElement("td");
-            statusCell.textContent = warranty.status;
+            statusCell.textContent = warranty.status || "Unknown";
 
-
-            // Add all cells to table row
             row.appendChild(productCell);
             row.appendChild(purchaseCell);
             row.appendChild(expiryCell);
             row.appendChild(statusCell);
 
-
-            // Add row to table
             warrantyContainer.appendChild(row);
 
         });
@@ -421,38 +401,46 @@ document.addEventListener("DOMContentLoaded", function () {
     }
 
 
-    // Search, filter, sort and display warranties
+    // Search, filter and sort warranty records.
     function updateWarranties() {
+
+        if (
+            !warrantySearch ||
+            !warrantyStatus ||
+            !warrantySort
+        ) return;
 
         let searchValue = warrantySearch.value.toLowerCase();
         let selectedStatus = warrantyStatus.value;
 
+        // Search by product name.
+        let filteredWarranties = upcomingWarranties.filter(
+            function (warranty) {
 
-        // FILTERING: Search by product name
-        let filteredWarranties = upcomingWarranties.filter(function (warranty) {
+                return (warranty.product || "")
+                    .toLowerCase()
+                    .includes(searchValue);
 
-            return warranty.product.toLowerCase().includes(searchValue);
+            }
+        );
 
-        });
+        // Filter by warranty status.
+        filteredWarranties = filteredWarranties.filter(
+            function (warranty) {
 
+                return selectedStatus === "All" ||
+                    warranty.status === selectedStatus;
 
-        // FILTERING: Filter by warranty status
-        filteredWarranties = filteredWarranties.filter(function (warranty) {
+            }
+        );
 
-            return selectedStatus === "All" ||
-                warranty.status === selectedStatus;
-
-        });
-
-
-        // SORTING: Make a copy before sorting
+        // Make a copy before sorting.
         let sortedWarranties = [...filteredWarranties];
-
 
         if (warrantySort.value === "name-asc") {
 
             sortedWarranties.sort(function (a, b) {
-                return a.product.localeCompare(b.product);
+                return (a.product || "").localeCompare(b.product || "");
             });
 
         }
@@ -475,29 +463,100 @@ document.addEventListener("DOMContentLoaded", function () {
 
         }
 
-
-        // DISPLAY: Show final warranties
         displayWarranties(sortedWarranties);
 
     }
 
 
-    // Initial display and event listeners
-    if (warrantyContainer && warrantySearch && warrantyStatus && warrantySort) {
-
-        updateWarranties();
-
+    // Warranty search and filter events.
+    if (warrantySearch) {
         warrantySearch.addEventListener("input", updateWarranties);
+    }
+
+    if (warrantyStatus) {
         warrantyStatus.addEventListener("change", updateWarranties);
+    }
+
+    if (warrantySort) {
         warrantySort.addEventListener("change", updateWarranties);
+    }
+
+
+    //=========================================================
+    //              LOAD DASHBOARD FROM DATABASE
+    //=========================================================
+
+    async function loadDashboard() {
+
+        try {
+
+            // Request dashboard information from Express.
+            const response = await fetch("/dashboard");
+
+            if (!response.ok) {
+                throw new Error("Unable to load dashboard information.");
+            }
+
+            const data = await response.json();
+
+            // Get summary information.
+            summaryData = data.summary || {};
+
+            // Get uploaded documents.
+            recentDocuments = (data.documents || []).map(function (doc) {
+
+                return {
+                    ...doc,
+                    selected: false
+                };
+
+            });
+
+            // Get warranty information.
+            upcomingWarranties = data.warranties || [];
+
+            // Display database information.
+            updateSummaryCards();
+
+            updateDocuments();
+            updateSelectedSummary();
+
+            updateWarranties();
+
+        }
+
+        catch (error) {
+
+            console.error("Dashboard loading error:", error);
+
+            if (summaryContainer) {
+                summaryContainer.textContent =
+                    "Unable to load dashboard information.";
+            }
+
+            if (documentContainer) {
+                documentContainer.innerHTML =
+                    "<tr><td colspan='3'>Unable to load documents.</td></tr>";
+            }
+
+            if (warrantyContainer) {
+                warrantyContainer.innerHTML =
+                    "<tr><td colspan='4'>Unable to load warranties.</td></tr>";
+            }
+
+        }
 
     }
+
+
+    // Load dashboard data when the page opens.
+    loadDashboard();
 
 });
 
 
 //=============================================================
-//========================= SOCIAL MEDIA ICONS ===============
+//                  SOCIAL MEDIA ICONS
 //=============================================================
 
 document.addEventListener("DOMContentLoaded", function () {
@@ -531,21 +590,18 @@ document.addEventListener("DOMContentLoaded", function () {
 
         socialLinks.forEach(function (social) {
 
-            // Create anchor
             let a = document.createElement("a");
+
             a.href = social.href;
             a.target = "_blank";
             a.rel = "noopener noreferrer";
 
-            // Create image
             let img = document.createElement("img");
+
             img.src = "../../assets/images/" + social.image;
             img.alt = social.alt;
 
-            // Add image inside anchor
             a.appendChild(img);
-
-            // Add anchor inside main container
             container.appendChild(a);
 
         });
