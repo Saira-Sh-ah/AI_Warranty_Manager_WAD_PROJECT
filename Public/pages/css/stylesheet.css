@@ -857,8 +857,6 @@ footer p,
         font-size: 15px;
     }
 }
-
-
 /* =========================
    DESKTOP SIDEBAR NAVIGATION
 ========================= */
@@ -902,3 +900,115 @@ footer p,
         padding: 12px;
     }
 }
+
+/* ========== NEW CODE START (Assignment 4 - dashboard: status colours, AI box, error text) ========== */
+
+/* Warranty status colours (class is added by dashboard.ejs and dashboard.js) */
+.status-active {
+    color: #1a7f37;
+    font-weight: bold;
+}
+
+.status-expiring-soon {
+    color: #b35c00;
+    font-weight: bold;
+}
+
+.status-expired {
+    color: #c62828;
+    font-weight: bold;
+}
+
+/* AI Warranty Insights box */
+.ai-insights {
+    margin: 20px 0;
+    padding: 16px;
+    border: 1px solid #dce3ed;
+    border-radius: 8px;
+    background-color: #f7faff;
+}
+
+.ai-insights button {
+    padding: 10px 16px;
+    border: none;
+    border-radius: 7px;
+    cursor: pointer;
+}
+
+.ai-insights button:disabled {
+    opacity: 0.6;
+    cursor: wait;
+}
+
+.ai-result {
+    margin-top: 12px;
+    white-space: pre-line;   /* keep the line breaks the AI sends */
+}
+
+/* Error messages (AI or database problems) */
+.error-message {
+    color: #c62828;
+}
+
+/* ========== NEW CODE END (Assignment 4 - dashboard styles) ========== */
+
+
+/* ========== NEW CODE START (Assignment 4 - Upload Documents: document cards, document type drop-down) ========== */
+
+/* Document Type drop-down (same look as the input boxes) */
+.field-group select {
+    width: 100%;
+    min-width: 0;
+    padding: 10px;
+    border: 1px solid #cccccc;
+    border-radius: 5px;
+    font-size: 14px;
+}
+
+.document-type-group {
+    margin-bottom: 18px;
+}
+
+/* One card in the Uploaded Documents list */
+.document-card {
+    max-width: 650px;
+    margin-bottom: 12px;
+    padding: 14px;
+    background-color: white;
+    border: 1px solid #cccccc;
+    border-radius: 8px;
+}
+
+.document-card p {
+    margin: 0 0 6px;
+}
+
+.document-card-name {
+    font-weight: bold;
+    overflow-wrap: anywhere;   /* long file names must not break the layout */
+}
+
+.document-card-info {
+    font-size: 13px;
+    color: #555555;
+}
+
+.document-card-actions {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-top: 8px;
+}
+
+.document-card-actions button {
+    padding: 6px 12px;
+    border: 1px solid #cccccc;
+    border-radius: 5px;
+    background-color: #eeeeee;
+    cursor: pointer;
+}
+
+.no-documents {
+    color: #555555;
+}
+/* ========== NEW CODE END (Assignment 4 - Upload Documents styles) ========== */

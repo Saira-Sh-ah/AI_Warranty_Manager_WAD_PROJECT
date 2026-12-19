@@ -1,0 +1,84 @@
+﻿
+import mongoose from "mongoose";
+
+// ====================================================
+// PRODUCT SCHEMA
+// ====================================================
+
+// A Product represents an item purchased by the user.
+// Its information can come from an AI-extracted receipt
+// or can be entered manually by the user.
+
+const productSchema = new mongoose.Schema({
+
+    // Name of the purchased product.
+    productName: {
+        type: String,
+        required: true,
+        trim: true
+    },
+
+    // Purchase price.
+    price: {
+        type: Number,
+        default: null,
+        min: 0
+    },
+
+    // Product brand or model.
+    brandModel: {
+        type: String,
+        default: ""
+    },
+
+    // Name of the seller or shop.
+    sellerName: {
+        type: String,
+        default: ""
+    },
+
+    // Product ID, serial number, or reference number.
+    productId: {
+        type: String,
+        default: ""
+    },
+
+    // Warranty duration, for example 2 years.
+    warrantyPeriod: {
+        type: String,
+        default: ""
+    },
+
+    // Date on which the product was purchased.
+    purchaseDate: {
+        type: Date,
+        default: null
+    },
+
+    // Date on which the warranty expires.
+    warrantyExpirationDate: {
+        type: Date,
+        default: null
+    },
+
+    // Reference to the uploaded document.
+    // This connects the product with its receipt.
+    document: {
+        type: mongoose.Schema.Types.ObjectId,
+        ref: "Document",
+        default: null
+    }
+
+}, {
+    // Automatically create createdAt and updatedAt.
+    timestamps: true
+});
+
+// Create the Product model.
+const Product = mongoose.model(
+    "Product",
+    productSchema
+);
+
+// Export the model.
+export default Product;
