@@ -32,17 +32,6 @@ Assignment3/
 │       ├── warranty.png
 │       └── youtube.png
 │
-├── bonuses/
-│
-├── formValidation/
-│   ├── .gitkeep
-│   ├── 004_Mahnoor.html
-│   ├── 004_Mahnoor.css
-│   ├── 004_Mahnoor.js
-│   ├── 009_Asma.html
-│   ├── 009_Asma.css
-│   └── 009_Asma.js
-│
 ├── pages/
 │   ├── css/
 │   │   ├── .gitkeep
