@@ -9,60 +9,37 @@ In Assignment 3, we continued working on the project by implementing JavaScript 
 ## Folder Structure
 
 ```text
-Assignment3/
+AI_Warranty_Manager/
 │
-├── assets/
-│   └── images/
-│       ├── .gitkeep
-│       ├── ai-extraction.png
-│       ├── cross.png
-│       ├── easy.png
-│       ├── email.png
-│       ├── facebook.png
-│       ├── FullName.png
-│       ├── instagram.png
-│       ├── logo image.jpeg
-│       ├── magnifyingGlass.png
-│       ├── notification.png
-│       ├── o.png
-│       ├── organized.png
-│       ├── profile.png
-│       ├── security.png
-│       ├── twitter.png
-│       ├── warranty.png
-│       └── youtube.png
+├── models/                    
+│   ├── Product.js
+│   ├── Document.js
+│   └── User.js
 │
-├── pages/
-│   ├── css/
-│   │   ├── .gitkeep
-│   │   ├── style1.css
-│   │   ├── stylesheet.css
-│   │   └── WWD.css
+├── routes/                   
+│   └── dashboardRoutes.js
+│
+├── views/                   
+│   ├── partials/
+│   │   ├── header.ejs
+│   │   ├── sidebar.ejs
+│   │   └── footer.ejs
 │   │
-│   ├── html/
-│   │   ├── .gitkeep
-│   │   ├── dashboard.html
-│   │   ├── index.html
-│   │   ├── Login.html
-│   │   ├── My products.html
-│   │   ├── Reminders.html
-│   │   ├── search and filter
-│   │   ├── SignUp.html
-│   │   └── UploadDocuments
-│   │
-│   └── js/
-│       ├── .gitkeep
-│       ├── dashboard.js
-│       ├── products.js
-│       ├── Reminders.js
-│       ├── script.js
-│       ├── SignUp.js
-│       └── UploadDocuments.js
+│   └── dashboard.ejs
+│
+├── Assignment3/              
+│   ├── assets/
+│   └── pages/
+│       ├── css/
+│       ├── html/
+│       └── js/
 │
 ├── index.css
-├── index.html
 ├── index.js
-└── README.md
+├── index.html
+├── package.json
+├── package-lock.json
+└── .env
 ```
 
 ## Demo URLs
