@@ -166,7 +166,7 @@ router.post("/", async function (req, res) {
         // 2. GET PRODUCT INFORMATION FROM MONGODB
         // =================================================
 
-        const products = await Product.find()
+        const products = await Product.find({ user: req.session.userId })
             .select(
                 "productName price brandModel sellerName productId warrantyPeriod purchaseDate warrantyExpirationDate"
             )
@@ -221,7 +221,7 @@ router.post("/", async function (req, res) {
         // =================================================
 
         // Exclude fileData because it contains the actual file.
-        const documents = await Document.find()
+        const documents = await Document.find({ user: req.session.userId })
             .select("-fileData")
             .populate("product", "productName")
             .sort({ uploadDate: -1 })

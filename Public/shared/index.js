@@ -130,7 +130,7 @@ function createSidebar() {
 
     // Logout link
     const logoutButton = document.createElement("a");
-    logoutButton.href = "#";
+    logoutButton.href = "/logout";
     logoutButton.className = "logout";
     logoutButton.textContent = "logout";
 

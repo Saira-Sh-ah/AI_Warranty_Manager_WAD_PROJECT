@@ -113,7 +113,7 @@ router.get("/", async function (req, res) {
 
     try {
 
-        const products = await Product.find().sort({ createdAt: -1 });
+        const products = await Product.find({ user: req.session.userId }).sort({ createdAt: -1 });
 
         return res.status(200).json({
             success: true,
@@ -205,8 +205,8 @@ router.put("/:id", async function (req, res) {
         update.purchaseDate = purchase.value;
         update.warrantyExpirationDate = expiry.value;
 
-        const product = await Product.findByIdAndUpdate(
-            req.params.id,
+        const product = await Product.findOneAndUpdate(
+            { _id: req.params.id, user: req.session.userId },
             update,
             { new: true, runValidators: true }
         );
@@ -250,7 +250,10 @@ router.delete("/:id", async function (req, res) {
             });
         }
 
-        const product = await Product.findByIdAndDelete(req.params.id);
+        const product = await Product.findOneAndDelete({
+            _id: req.params.id,
+            user: req.session.userId
+        });
 
         if (!product) {
             return res.status(404).json({
