@@ -1,4 +1,3 @@
-
 import dns from "node:dns";
 
 // Use public DNS servers for MongoDB Atlas SRV lookup
