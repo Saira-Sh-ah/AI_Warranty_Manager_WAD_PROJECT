@@ -15,6 +15,7 @@ import { fileURLToPath } from "url";
 
 import authRoutes from "./routes/authRoutes.js";
 import dashboardRoutes from "./routes/dashboardRoutes.js";
+import productRoutes from "./routes/productRoutes.js";
 
 // Routes for uploading documents and extracting product information
 import documentRoutes from "./routes/uploadRoutes.js";
@@ -98,6 +99,9 @@ app.use("/dashboard", dashboardRoutes);
 // AI Chatbot API route
 app.use("/api/chat", chatRoutes);
 
+// My Products and Search & Filter API routes
+app.use("/api/products", productRoutes);
+
 // ==================================
 // FRONTEND PAGE ROUTES
 // ==================================
@@ -145,14 +149,14 @@ app.get("/Reminders.html", (req, res) => {
 });
 
 // My Products page
-app.get("/My products.html", (req, res) => {
+app.get("/my-products", (req, res) => {
     res.sendFile(
         path.join(__dirname, "Public", "pages", "html", "My products.html")
     );
 });
 
 // Search and Filter page
-app.get("/search and filter.html", (req, res) => {
+app.get("/search-filter", (req, res) => {
     res.sendFile(
         path.join(__dirname, "Public", "pages", "html", "search and filter.html")
     );

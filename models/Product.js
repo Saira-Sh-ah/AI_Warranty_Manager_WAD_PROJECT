@@ -18,6 +18,14 @@ const productSchema = new mongoose.Schema({
         trim: true
     },
 
+    // Category chosen by the user (used by My Products and Search & Filter).
+    // Not extracted by the AI, so it defaults to "Other".
+    category: {
+        type: String,
+        default: "Other",
+        trim: true
+    },
+
     // Purchase price.
     price: {
         type: Number,

@@ -559,3 +559,108 @@ footer p {
         display: none;
     }
 }
+
+/* ===== A4: database-driven My Products / Search & Filter ===== */
+.expiring-status {
+    background-color: #fff3d6;
+    color: #8a5a00;
+}
+
+.unknown-status {
+    background-color: #eceff4;
+    color: #55606f;
+}
+
+.actions button {
+    display: inline-block;
+    margin: 2px;
+    padding: 6px 9px;
+    border: 1px solid #d3dce9;
+    border-radius: 4px;
+    background: white;
+    color: #244b87;
+    font: inherit;
+    cursor: pointer;
+}
+
+.actions button:hover {
+    background-color: #edf2fa;
+}
+
+.actions .delete-action {
+    color: #b42323;
+}
+
+.no-file {
+    color: #68758a;
+    font-size: 13px;
+}
+
+.page-message {
+    min-height: 1.2em;
+    margin: 0 0 15px;
+    font-weight: bold;
+}
+
+.page-message.error {
+    color: #b42323;
+}
+
+.page-message.success {
+    color: #187642;
+}
+
+.table-toolbar {
+    margin-bottom: 12px;
+}
+
+.danger-button {
+    padding: 8px 14px;
+    border: 1px solid #b42323;
+    border-radius: 5px;
+    background: white;
+    color: #b42323;
+    font: inherit;
+    cursor: pointer;
+}
+
+.danger-button:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+}
+
+.edit-panel {
+    margin-bottom: 25px;
+    padding: 22px;
+    background-color: white;
+    border: 1px solid #e0e6ef;
+    border-radius: 8px;
+}
+
+.edit-panel[hidden] {
+    display: none;
+}
+
+.edit-form {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 15px;
+}
+
+.edit-form .filter-field input {
+    width: 100%;
+    padding: 9px;
+    border: 1px solid #d3dce9;
+    border-radius: 5px;
+    box-sizing: border-box;
+    font: inherit;
+}
+
+.edit-form .filter-buttons {
+    grid-column: 1 / -1;
+}
+
+.pagination a.disabled {
+    opacity: 0.4;
+    pointer-events: none;
+}
