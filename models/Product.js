@@ -75,6 +75,16 @@ const productSchema = new mongoose.Schema({
         type: mongoose.Schema.Types.ObjectId,
         ref: "Document",
         default: null
+    },
+
+    // The user who owns this product. Every route filters by this field,
+    // so each person only sees their own products.
+    // (Not "required" so that older products without an owner still load.)
+    user: {
+        type: mongoose.Schema.Types.ObjectId,
+        ref: "User",
+        default: null,
+        index: true
     }
 
 }, {

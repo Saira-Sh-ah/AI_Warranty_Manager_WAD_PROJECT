@@ -42,6 +42,14 @@ const documentSchema = new mongoose.Schema({
         default: null
     },
 
+    // The user who uploaded this document (see Product.user).
+    user: {
+        type: mongoose.Schema.Types.ObjectId,
+        ref: "User",
+        default: null,
+        index: true
+    },
+
     // Automatically stores the upload date.
     uploadDate: {
         type: Date,

@@ -91,12 +91,12 @@ router.get("/", async function (req, res) {
     try {
 
         // Retrieve all saved products.
-        const products = await Product.find()
+        const products = await Product.find({ user: req.session.userId })
             .sort({ createdAt: -1 });
 
         // Retrieve recently uploaded documents.
         // Exclude fileData because it contains the actual file.
-        const documents = await Document.find()
+        const documents = await Document.find({ user: req.session.userId })
             .select("-fileData")
             .populate("product", "productName")
             .sort({ uploadDate: -1 })
@@ -143,7 +143,7 @@ router.post("/ai-insights", async function (req, res) {
     try {
 
         // Get actual product information from MongoDB.
-        const products = await Product.find()
+        const products = await Product.find({ user: req.session.userId })
             .sort({ createdAt: -1 });
 
         // Calculate warranty statuses.

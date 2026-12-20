@@ -684,7 +684,9 @@ router.post(
 
                             fileSize: req.file.size,
 
-                            fileData: req.file.buffer
+                            fileData: req.file.buffer,
+
+                            user: req.session.userId
                         }
                     ],
 
@@ -727,7 +729,9 @@ router.post(
                             warrantyExpirationDate:
                                 productData.warrantyExpirationDate || null,
 
-                            document: savedDocument._id
+                            document: savedDocument._id,
+
+                            user: req.session.userId
                         }
                     ],
 
@@ -817,7 +821,7 @@ router.get("/saved", async function (req, res) {
 
     try {
 
-        const documents = await Document.find()
+        const documents = await Document.find({ user: req.session.userId })
 
             .select("-fileData")
 
@@ -870,9 +874,11 @@ router.get("/file/:id", async function (req, res) {
         }
 
         // Find document.
-        const document = await Document.findById(
-            req.params.id
-        );
+        // Only the owner can open a document.
+        const document = await Document.findOne({
+            _id: req.params.id,
+            user: req.session.userId
+        });
 
         if (!document || !document.fileData) {
 
@@ -982,13 +988,13 @@ router.get("/dashboard", async function (req, res) {
         thirtyDaysLater.setDate(today.getDate() + 30);
 
         // Retrieve all saved products.
-        const products = await Product.find().sort({
+        const products = await Product.find({ user: req.session.userId }).sort({
             createdAt: -1
         });
 
         // Retrieve recently uploaded documents.
         // Exclude fileData because it contains binary data.
-        const documents = await Document.find()
+        const documents = await Document.find({ user: req.session.userId })
             .select("-fileData")
             .populate("product", "productName")
             .sort({
