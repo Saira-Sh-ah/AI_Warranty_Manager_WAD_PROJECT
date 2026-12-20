@@ -15,9 +15,8 @@ import { fileURLToPath } from "url";
 
 import authRoutes from "./routes/authRoutes.js";
 import dashboardRoutes from "./routes/dashboardRoutes.js";
-
-// Routes for uploading documents and extracting product information
 import documentRoutes from "./routes/uploadRoutes.js";
+import User from "./models/User.js";
 
 dotenv.config();
 
@@ -27,35 +26,11 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
 // ==================================
-// MIDDLEWARE
+// BASIC MIDDLEWARE
 // ==================================
 
-// Read incoming JSON and form data
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
-
-// ==================================
-// STATIC FILES
-// ==================================
-
-// Serve frontend HTML, CSS and JavaScript files
-app.use(
-    "/pages",
-    express.static(path.join(__dirname, "Public", "pages"))
-);
-
-// Serve images and other assets
-app.use(
-    "/assets",
-    express.static(path.join(__dirname, "Public", "assets"))
-);
-
-// Serve shared header, sidebar, footer and chatbot files
-// Files are stored inside Public/shared/
-app.use(
-    "/shared",
-    express.static(path.join(__dirname, "Public", "shared"))
-);
 
 // ==================================
 // SESSION CONFIGURATION
@@ -70,33 +45,83 @@ app.use(
 
         store: MongoStore.create({
             mongoUrl: process.env.MONGO_URI,
-            collectionName: "sessions"
+            collectionName: "sessions",
+            ttl: 60 * 60 * 24 * 30
         }),
 
         cookie: {
             httpOnly: true,
             secure: process.env.NODE_ENV === "production",
-            sameSite: "lax",
-            maxAge: 1000 * 60 * 60 * 24
+            sameSite: "lax"
         }
     })
+);
+
+// ==================================
+// AUTHENTICATION MIDDLEWARE
+// ==================================
+
+function requireAuth(req, res, next) {
+    if (req.session && req.session.userId) {
+        return next();
+    }
+
+    return res.redirect("/login");
+}
+
+// ==================================
+// PROTECT DIRECT HTML FILE ACCESS
+// ==================================
+
+// These pages can be accessed without logging in.
+const publicPages = [
+    "index.html",
+    "Login.html",
+    "SignUp.html",
+    "forgot-password.html",
+    "reset-password.html"
+];
+
+app.use("/pages/html", (req, res, next) => {
+    const requestedPage = path.basename(req.path);
+
+    if (publicPages.includes(requestedPage)) {
+        return next();
+    }
+
+    return requireAuth(req, res, next);
+});
+
+// ==================================
+// STATIC FILES
+// ==================================
+
+app.use(
+    "/pages",
+    express.static(path.join(__dirname, "Public", "pages"))
+);
+
+app.use(
+    "/assets",
+    express.static(path.join(__dirname, "Public", "assets"))
+);
+
+app.use(
+    "/shared",
+    express.static(path.join(__dirname, "Public", "shared"))
 );
 
 // ==================================
 // BACKEND API ROUTES
 // ==================================
 
-// Authentication API routes
 app.use("/api/auth", authRoutes);
 
-// Document upload, AI extraction and product management routes
-app.use("/documents", documentRoutes);
+app.use("/documents", requireAuth, documentRoutes);
 
-// Dashboard API routes
-app.use("/dashboard", dashboardRoutes);
+app.use("/dashboard", requireAuth, dashboardRoutes);
 
-// AI Chatbot API route
-app.use("/api/chat", chatRoutes);
+app.use("/api/chat", requireAuth, chatRoutes);
 
 // ==================================
 // FRONTEND PAGE ROUTES
@@ -109,52 +134,133 @@ app.get("/", (req, res) => {
     );
 });
 
-// Signup page
+// Signup
 app.get("/signup", (req, res) => {
     res.sendFile(
         path.join(__dirname, "Public", "pages", "html", "SignUp.html")
     );
 });
 
-// Login page
-app.get("/login", (req, res) => {
+// LOGIN PAGE
+app.get("/login", async (req, res) => {
+    try {
+        // Check whether a session exists
+        if (req.session && req.session.userId) {
+
+            // Check whether the user still exists in MongoDB
+            const user = await User.findById(req.session.userId);
+
+            if (user) {
+                // Valid user: redirect to dashboard
+                return res.redirect("/dashboard.html");
+            }
+
+            // User was deleted: destroy the old session
+            return req.session.destroy((error) => {
+                if (error) {
+                    console.error("Session destruction error:", error);
+                    return res.status(500).send("Something went wrong.");
+                }
+
+                res.clearCookie("connect.sid");
+
+                return res.sendFile(
+                    path.join(__dirname, "Public", "pages", "html", "Login.html")
+                );
+            });
+        }
+
+        // No session: show login page
+        return res.sendFile(
+            path.join(__dirname, "Public", "pages", "html", "Login.html")
+        );
+
+    } catch (error) {
+        console.error("Login page error:", error);
+        return res.status(500).send("Something went wrong.");
+    }
+});
+// Forgot Password
+app.get("/forgot-password", (req, res) => {
     res.sendFile(
-        path.join(__dirname, "Public", "pages", "html", "Login.html")
+        path.join(
+            __dirname,
+            "Public",
+            "pages",
+            "html",
+            "forgot-password.html"
+        )
     );
 });
 
-// Dashboard page
-app.get("/dashboard.html", (req, res) => {
+// Reset Password
+app.get("/reset-password/:token", (req, res) => {
+    res.sendFile(
+        path.join(
+            __dirname,
+            "Public",
+            "pages",
+            "html",
+            "reset-password.html"
+        )
+    );
+});
+
+// ==================================
+// PROTECTED DASHBOARD PAGES
+// ==================================
+
+// Dashboard
+app.get("/dashboard.html", requireAuth, (req, res) => {
     res.sendFile(
         path.join(__dirname, "Public", "pages", "html", "dashboard.html")
     );
 });
 
-// Upload Documents page
-app.get("/UploadDocuments.html", (req, res) => {
+// Upload Documents
+app.get("/UploadDocuments.html", requireAuth, (req, res) => {
     res.sendFile(
-        path.join(__dirname, "Public", "pages", "html", "UploadDocuments.html")
+        path.join(
+            __dirname,
+            "Public",
+            "pages",
+            "html",
+            "UploadDocuments.html"
+        )
     );
 });
 
-// Reminders page
-app.get("/Reminders.html", (req, res) => {
+// Reminders
+app.get("/Reminders.html", requireAuth, (req, res) => {
     res.sendFile(
         path.join(__dirname, "Public", "pages", "html", "Reminders.html")
     );
 });
 
-// My Products page
-app.get("/My products.html", (req, res) => {
+// My Products
+app.get("/My products.html", requireAuth, (req, res) => {
     res.sendFile(
         path.join(__dirname, "Public", "pages", "html", "My products.html")
     );
 });
 
-// Search and Filter page
-app.get("/search and filter.html", (req, res) => {
+// Search and Filter
+app.get("/search and filter.html", requireAuth, (req, res) => {
     res.sendFile(
-        path.join(__dirname, "Public", "pages", "html", "search and filter.html")
+        path.join(
+            __dirname,
+            "Public",
+            "pages",
+            "html",
+            "search and filter.html"
+        )
+    );
+});
+
+// Logout confirmation page
+app.get("/logout", requireAuth, (req, res) => {
+    res.sendFile(
+        path.join(__dirname, "Public", "pages", "html", "logout.html")
     );
 });
 
@@ -166,12 +272,10 @@ const PORT = process.env.PORT || 5000;
 
 async function startServer() {
     try {
-        // Connect to MongoDB Atlas
         await mongoose.connect(process.env.MONGO_URI);
 
         console.log("MongoDB Atlas connected successfully!");
 
-        // Start server after successful database connection
         app.listen(PORT, () => {
             console.log(`Server running at http://localhost:${PORT}`);
         });
