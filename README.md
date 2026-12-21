@@ -1,248 +1,127 @@
-# AI Warranty and Purchase Manager
+# Assignment 3 – Warranty Management System
 
-An AI-powered web application that helps users manage their product purchases, warranty information, and related documents. The system integrates Artificial Intelligence to assist with document processing and provide intelligent responses to user queries.
+## Introduction
 
-## Project Overview
+Assignment 3 is an extension of our Assignment 2 Warranty Management System. In Assignment 2, we developed the structure and design of our website using HTML and CSS.
 
-The AI Warranty and Purchase Manager is a full-stack web application developed as a continuation of Web Application Development Assignments 1, 2, and 3.
+In Assignment 3, we continued working on the project by implementing JavaScript to add functionality and interactivity. We improved the navigation menu and added search and filter functionality.
 
-The application combines frontend technologies, backend development, database management, and AI integration to provide a centralized platform for managing product and warranty information.
+## Folder Structure
 
-## Main Features
-
-- **User Authentication:** User registration and login functionality.
-- **Product Management:** Manage product and purchase information.
-- **Document Upload:** Upload purchase receipts and warranty documents.
-- **AI Document Processing:** Use Google Gemini AI to extract relevant information from uploaded documents.
-- **AI Chat Assistant:** Allow users to interact with an AI assistant and receive responses.
-- **Dashboard:** View product and warranty-related information.
-- **Database Integration:** Store and retrieve application data using MongoDB Atlas.
-- **Email Functionality:** Support email-related operations through the backend.
-- **Deployment:** Host the application using Vercel.
-
-## Technologies Used
-
-### Frontend
-- HTML5
-- CSS3
-- JavaScript
-- Bootstrap (where used)
-
-### Backend
-- Node.js
-- Express.js
-
-### Database
-- MongoDB Atlas
-- Mongoose
-
-### Artificial Intelligence
-- Google Gemini AI
-- AI SDK
-- Google AI SDK (`@ai-sdk/google`)
-
-### Other Tools and Libraries
-- Multer – File upload handling
-- dotenv – Environment variable management
-- Git and GitHub – Version control
-- Vercel – Deployment
-
-## Project Folder Structure
-
-```text
-AI_Warranty_Manager_WAD_Project/
+AI_Warrenty_Manager_WAD_Project/
 │
 ├── models/
+│   ├── Product.js
+│   ├── Document.js
+│   └── User.js
 │
-├── node_modules/
+├── routes/
+│   ├── authRoutes.js
+│   ├── uploadRoutes.js
+│   ├── dashboardRoutes.js
+│   └── chatRoutes.js
 │
 ├── Public/
 │   ├── assets/
 │   │   └── images/
 │   │
-│   ├── pages/
-│   │   ├── css/
-│   │   ├── html/
-│   │   └── js/
+│   ├── shared/
+│   │   ├── index.js
+│   │   ├── index.css
+│   │   └── markdown.css
 │   │
-│   └── shared/
-│       ├── index.css
-│       ├── index.js
-│       └── markdown.css
+│   └── pages/
+│       ├── css/
+│       ├── html/
+│       └── js/
 │
-├── routes/
-│   ├── .gitkeep
-│   ├── authRoutes.js
-│   ├── chatRoutes.js
-│   ├── dashboardRoutes.js
-│   ├── productRoutes.js
-│   └── uploadRoutes.js
-│
-├── scripts/
-│   └── claim-existing-data.js
-│
-├── utils/
-│   └── email.js
-│
-├── .env
-├── .gitignore
-├── index.html
-├── package-lock.json
 ├── package.json
+├── package-lock.json
+├── server.js
 ├── README.md
-└── server.js
-```
-
-## Project Architecture
-
-The application follows a modular structure to separate frontend resources, backend routes, database models, and utility functions.
-
-- **models/** – Contains Mongoose models used to define and interact with database collections.
-- **Public/** – Contains frontend resources, including HTML pages, CSS stylesheets, JavaScript files, images, and shared resources.
-- **Public/pages/** – Contains individual frontend pages and their corresponding CSS and JavaScript files.
-- **Public/shared/** – Contains common frontend JavaScript and CSS used across multiple pages.
-- **routes/** – Contains Express route files responsible for handling different application functionalities.
-- **scripts/** – Contains additional scripts, including `claim-existing-data.js`.
-- **utils/** – Contains reusable utility functions, such as email-related functionality.
-- **server.js** – Main backend entry point responsible for configuring and starting the Express application.
-- **index.html** – Main HTML entry page.
-- **.env** – Stores environment variables and sensitive configuration.
-- **package.json** – Contains project dependencies and npm scripts.
-
-## Installation and Setup
-
-### 1. Clone the Repository
-
-```bash
-git clone <repository-url>
-```
-
-### 2. Open the Project Directory
-
-```bash
-cd AI_Warranty_Manager_WAD_Project
-```
-
-### 3. Install Dependencies
-
-```bash
-npm install
-```
-
-### 4. Configure Environment Variables
-
-Create a `.env` file in the root directory and add the required configuration.
-
-Example:
-
-```env
-PORT=3000
-MONGODB_URI=your_mongodb_atlas_connection_string
-GEMINI_API_KEY=your_google_gemini_api_key
-```
-
-Add any additional environment variables required by the authentication and email functionality.
-
-**Important:** Never share or upload your actual API keys, database credentials, or other secrets to GitHub.
-
-### 5. Run the Application
-
-Use the development or start command defined in `package.json`.
-
-For example, if the project has a start script:
-
-```bash
-npm start
-```
-
-Open the local application in your browser using the configured local server address.
-
-## Database Integration
-
-The application uses MongoDB Atlas as its cloud database.
-
-Mongoose is used to establish the database connection and interact with database collections.
-
-The backend handles database operations such as:
-
-- Creating and storing records.
-- Retrieving existing information.
-- Updating application data.
-- Managing product and document-related information.
-
-The MongoDB Atlas connection string is configured through environment variables.
-
-## AI Integration
-
-Google Gemini AI is integrated into the application using the AI SDK and Google AI SDK.
-
-The AI integration supports application functionality such as:
-
-- Processing information from uploaded documents.
-- Extracting relevant purchase and warranty details.
-- Generating responses to user prompts.
-- Returning AI-generated information to the frontend for display.
-
-The backend communicates with the AI model and handles its responses before sending the appropriate results to the frontend.
-
-## Document Upload
-
-The document upload functionality uses Multer to handle files submitted through the frontend.
-
-The general processing flow is:
-
-1. The user selects a document.
-2. The frontend sends the document and relevant form information to the backend.
-3. The backend receives the uploaded file.
-4. The AI integration processes the document when required.
-5. Extracted information is returned to the frontend.
-6. Relevant information can be stored in MongoDB Atlas.
-
-## Deployment
-
-The application is deployed using Vercel.
-
-The deployment process includes:
-
-1. Push the project code to GitHub.
-2. Import the GitHub repository into Vercel.
-3. Configure the required environment variables in Vercel.
-4. Configure the appropriate build and deployment settings.
-5. Deploy the application.
-6. Test the deployed website, database connection, and AI functionality.
-
-**Note:** The production deployment must use the correct environment variables and backend configuration.
-
-## Security Considerations
-
-- Keep API keys and database credentials inside environment variables.
-- Do not expose sensitive credentials in frontend JavaScript.
-- Validate uploaded files and user input on the backend.
-- Configure appropriate database access permissions.
-- Avoid committing the `.env` file to GitHub.
-
-## Version Control
-
-Git and GitHub are used to manage the project's source code and development changes.
-
-## Academic Information
-
-**Course:** Web Application Development
-
-**Assignment:** Assignment 4
-
-**Project:** AI Warranty and Purchase Manager
-
-**Description:** A full-stack web application integrating HTML, CSS, JavaScript, Node.js, Express.js, MongoDB Atlas, and Google Gemini AI, with deployment on Vercel.
-
-## License
-
-This project was developed for academic purposes as part of the Web Application Development course.
+└── .env
 
 ## Demo URLs
 
-| Roll No.    | Name             | Vercel URL                             | GitHub URL                            |
-|-------------|------------------|----------------------------------------|----------------------------------------
-| 04072413004 | Mahnoor          | https://ai-warranty-manager.vercel.app/| https://github.com/SairaShah/AI_Warranty_Manager_WAD_PROJECT|
-| 04072413xyz | Asma Waseem      |  https://assignment4-sable.vercel.app/ |https://github.com/AsmaWaseem/WAD-CS324/tree/main/Assignment4|
-| 04072413xyz | Syeda Saira Shah | https://ai-warranty-manager-mu.vercel.app/|https://saira-sh-ah.github.io/WAD-CS324/                                       |
+| Roll No.    | Name             | Role   | Vercel URL                             | GitHub URL |
+|-------------|------------------|--------|----------------------------------------|----------------------------------------
+| 04072413004 | Mahnoor          | Leader |                                        |                                       |
+| 04072413xyz | Asma Waseem      | Member |                                        |                                       |
+| 04072413xyz | Syeda Saira Shah | Member |                                        |                                       |
+
+## Contributions
+
+### Part 1
+
+**i. Dynamic Content Rendering**
+
+- **Mahnoor:** Worked on dynamic rendering of product information using JavaScript arrays and DOM manipulation. Implemented the shared responsive navigation bar with an interactive hamburger menu. Implemented lazy loading for website images using custom `data-src` attributes and scroll/resize events.
+- **Asma:** Worked on dynamic rendering of feature cards, work details cards, navigation and authorization links in `index.html`, and input fields in `SignUp.html` using JavaScript arrays and DOM manipulation.
+- **Saira:** Implemented dynamic rendering of dashboard summary cards and reminder information using JavaScript arrays, objects, and DOM manipulation. Used JavaScript to create and display elements dynamically, update card information, and organize website content without hardcoding all elements in HTML.
+
+**ii. Navigation Menu and Shared Components**
+
+- **Mahnoor:** Designed and developed the centralized dynamic navbar and footer using JavaScript. Implemented the responsive hamburger menu with JavaScript event listeners and CSS classes to show and hide navigation links on mobile screens. Also provided the reusable component for integration across all website pages.
+- **Asma:**
+- **Saira:** Integrated the centralized navigation bar and footer into the website pages and worked on maintaining consistent navigation across different pages. Updated HTML files to load the shared JavaScript functionality and ensured that page-specific content remained compatible with the reusable components.
+
+**iii. Lazy Loading**
+
+- **Asma:** Implemented lazy loading on feature cards in `index.html` using custom `data-src` attributes and frame events (scroll and resize) so images load dynamically as they enter the viewport in `script.js`.
+
+### Part 2
+
+**i. Array Methods and Event Delegation**
+   **Mahnoor:** Implemented product search and filtering functionality using JavaScript .filter() and arrow functions. Added search and category-based filtering to dynamically display matching products and show a message when no products are found. 
+- **Asma:** Implemented data filtering (`.filter()`), data sorting (`.sort()`), and event delegation with summary calculation (`.find()` and `.reduce()`) on `Reminders.html` in `Reminders.js`.
+
+  **Saira:**- Data filtering was implemented using a search input.
+  Implemented JavaScript functionality for the Reminders page using arrays of objects and DOM manipulation. Worked with array methods such as find(), filter(), sort(), and reduce() to manage reminder data, organize reminders, and calculate selected reminder information.
+ 
+ 
+**ii.**
+- **Mahnoor:** Implemented product sorting functionality using .sort() with custom comparator functions, allowing users to arrange products according to different criteria.
+- **Asma:** - Data sorting was implemented in three ways: earliest, latest, and A–Z.
+- **Saira:** **Saira:** Implemented sorting functionality on the Reminders page using JavaScript. Users can sort reminders by earliest date, latest date, and alphabetical order. 
+
+**iii.**
+- **Mahnoor:** Implemented event delegation to handle product interactions through a parent container. Used .find() to locate selected products from the array and .reduce() to calculate and display summary information dynamically.
+- **Asma:** - For event delegation, a counter was created along with one button on each reminder. When reminders are selected, the counter displays the number of selected reminders, and when a reminder is deselected, the counter decreases.
+
+- **Saira:**Saira: Implemented event delegation for reminder selection and on dashboard page using event listeners and DOM traversal. Added selection buttons to reminder cards and implemented a dynamic counter that updates when reminders are selected or deselected. Used JavaScript to calculate and display the total number of selected reminders.
+
+### Part 3 – Form Validation
+
+This part was completed individually by each group member. Every member created their own domain-relevant form and implemented JavaScript client-side validation.
+
+- **Mahnoor (004):** Created a Hunter Registration Form inspired by Solo Leveling, featuring hunter details, levels, ranks, classes, and guild information.
+- **Asma Waseem (009):** Created a responsive personal information form using HTML, CSS, and JavaScript. The form collects seven types of information about the user: name, email, age, phone number, gender, city, and interests. Two regular expressions were used to validate email addresses and Pakistani phone numbers. JavaScript event listeners and DOM manipulation were used to validate inputs and display error messages, while CSS media queries make the form responsive on different screen sizes.
+- **Syeda Saira Shah (030):**Created a domain-relevant form using HTML, CSS, and JavaScript. Implemented client-side form validation using JavaScript event listeners, conditional checks, and DOM manipulation to validate user input and display appropriate error messages. Designed the form styling using CSS and ensured the form provides clear feedback to users when input is invalid or required fields are missing.
+
+### Part 4 – Project Organization and Deployment
+
+**i. Folder Structure**
+
+- **Mahnoor (004):** Created and organized the Assignment 3 folder structure according to the given requirements. Arranged the project files into separate folders for images, form validation, HTML pages, CSS, and JavaScript to maintain a clear and organized structure. Other group members added their respective files to the assigned folders.
+
+**ii. README Documentation**
+
+- Each group member added their respective project description, contributions, and relevant information to the README.
+
+**iii. Deployment**
+
+- Each member deployed their project on Vercel and checked that the website pages, styles, scripts, and images were working correctly. Both GitHub repository and Vercel deployment links were added to the README table for each member.
+
+## Bonus
+
+### Bonus 1 – GitHub Collaboration
+
+Mahnoor acted as the Group Leader and created the main GitHub repository. Asma and Saira contributed to the project by working on separate branches and submitting Pull Requests to the main repository.
+
+We followed an open-source collaboration workflow using:
+
+1. Repository forking and cloning.
+2. Creating feature branches.
+3. Making commits and pushing changes.
+4. Creating Pull Requests for review and merging.
+5. Maintaining the same project folder structure.
